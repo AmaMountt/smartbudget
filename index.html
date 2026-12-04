@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartBudget — Умный счётчик бюджета студента</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-light: #1c253b;
+      --border: #27334f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #172038, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .logo h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .reset-btn {
+      background: var(--surface-light);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 740px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .kpi-card.negative {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.12), var(--surface));
+    }
+
+    .kpi-card.negative .kpi-value {
+      color: #fca5a5;
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #6366f1);
+      border-radius: 999px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .progress-bar-fill.warn {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .progress-bar-fill.danger {
+      background: #ef4444;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .panel h2 {
+      font-size: 1.08rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+    .alert {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--green-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .alert.danger {
+      display: block;
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-danger-confirm {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-light);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .tx-info strong {
+      display: block;
+      font-size: 0.94rem;
+    }
+
+    .tx-info span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #f8fafc;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+    }
+
+    .del-btn:hover {
+      color: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-badge">₽</div>
+        <div>
+          <h1>SmartBudget</h1>
+          <span>Контроль студенческого бюджета до конца месяца</span>
+        </div>
+      </div>
+      <button id="resetBtn" class="reset-btn">Сбросить демо-данные</button>
+    </header>
+
+    <div class="kpi-grid">
+      <div id="balanceCard" class="kpi-card">
+        <div class="kpi-label">Остаток до конца месяца</div>
+        <div id="balanceValue" class="kpi-value">12 500 ₽</div>
+        <div id="balanceSub" class="kpi-sub">Из 20 000 ₽ на месяц</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Можно тратить в день</div>
+        <div id="dailyLimitValue" class="kpi-value">833 ₽</div>
+        <div id="daysLeftSub" class="kpi-sub">Осталось 15 дней</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Средний расход в день</div>
+        <div id="avgSpendValue" class="kpi-value">500 ₽</div>
+        <div id="spentTotalSub" class="kpi-sub">Потрачено 7 500 ₽ за 15 дн.</div>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-top">
+        <span id="progressLabel">Израсходовано 37.5% бюджета</span>
+        <span id="statusBadge" style="color: #10b981; font-weight: 600;">В рамках плана</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progressFill" class="progress-bar-fill" style="width: 37.5%;"></div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <h2>Добавить трату</h2>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="monthlyBudget">Бюджет на месяц (₽)</label>
+            <input type="number" id="monthlyBudget" min="100" step="100" value="20000" />
+          </div>
+          <div class="field">
+            <label for="daysLeft">Дней до конца месяца</label>
+            <input type="number" id="daysLeft" min="1" max="31" value="15" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="expenseTitle">На что потрачено</label>
+          <input type="text" id="expenseTitle" placeholder="Например: Обед в столовой ВШЭ" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="expenseAmount">Сумма траты (₽)</label>
+            <input type="number" id="expenseAmount" min="1" placeholder="450" />
+          </div>
+          <div class="field">
+            <label for="expenseCategory">Категория</label>
+            <select id="expenseCategory">
+              <option value="🍔 Еда и кофе">🍔 Еда и кофе</option>
+              <option value="🚇 Транспорт">🚇 Транспорт</option>
+              <option value="📚 Учёба и книги">📚 Учёба и книги</option>
+              <option value="🎬 Досуг">🎬 Досуг</option>
+              <option value="🛍️ Покупки">🛍️ Покупки</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="addExpenseBtn" class="btn-primary">Записать трату</button>
+        <div id="alertBox" class="alert"></div>
+      </div>
+
+      <div class="panel">
+        <h2>История расходов</h2>
+        <div id="txList" class="tx-list"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = "smartbudget_hse_v1";
+
+    const DEFAULT_STATE = {
+      budget: 20000,
+      daysLeft: 15,
+      expenses: [
+        { id: 1, title: "Продукты на неделю", category: "🍔 Еда и кофе", amount: 4200, date: "Сегодня" },
+        { id: 2, title: "Пополнение Тройки (студенческий)", category: "🚇 Транспорт", amount: 800, date: "Вчера" },
+        { id: 3, title: "Кофе и обед на Покровке", category: "🍔 Еда и кофе", amount: 2500, date: "3 дня назад" }
+      ]
+    };
+
+    let state = loadState();
+    let pendingOverdraftExpense = null;
+
+    const monthlyBudgetInput = document.getElementById("monthlyBudget");
+    const daysLeftInput = document.getElementById("daysLeft");
+    const expenseTitleInput = document.getElementById("expenseTitle");
+    const expenseAmountInput = document.getElementById("expenseAmount");
+    const expenseCategorySelect = document.getElementById("expenseCategory");
+    const addExpenseBtn = document.getElementById("addExpenseBtn");
+    const alertBox = document.getElementById("alertBox");
+    const txList = document.getElementById("txList");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function formatRub(num) {
+      return Math.round(num).toLocaleString("ru-RU") + " ₽";
+    }
+
+    function hideAlert() {
+      alertBox.className = "alert";
+      alertBox.innerHTML = "";
+      pendingOverdraftExpense = null;
+    }
+
+    function showSuccess(msg) {
+      alertBox.className = "alert success";
+      alertBox.textContent = msg;
+    }
+
+    function showOverdraftWarning(expense, newBalance) {
+      pendingOverdraftExpense = expense;
+      alertBox.className = "alert danger";
+      alertBox.innerHTML = `
+        <strong>⚠️ Внимание: ты уходишь в минус!</strong><br/>
+        Эта трата (${formatRub(expense.amount)}) превышает текущий остаток. После записи баланс станет <strong>${formatRub(newBalance)}</strong>.
+        <div class="alert-actions">
+          <button type="button" class="btn-danger-confirm" id="confirmOverdraftBtn">Всё равно записать</button>
+          <button type="button" class="btn-cancel" id="cancelOverdraftBtn">Отменить трату</button>
+        </div>
+      `;
+
+      document.getElementById("confirmOverdraftBtn").addEventListener("click", () => {
+        if (pendingOverdraftExpense) {
+          commitExpense(pendingOverdraftExpense);
+        }
+      });
+
+      document.getElementById("cancelOverdraftBtn").addEventListener("click", () => {
+        hideAlert();
+      });
+    }
+
+    function commitExpense(expense) {
+      state.expenses.unshift(expense);
+      saveState();
+      expenseTitleInput.value = "";
+      expenseAmountInput.value = "";
+      hideAlert();
+      render();
+      const totalSpent = state.expenses.reduce((sum, item) => sum + item.amount, 0);
+      const balance = state.budget - totalSpent;
+      if (balance < 0) {
+        alertBox.className = "alert danger";
+        alertBox.innerHTML = `<strong>Трата записана, но бюджет в минусе (${formatRub(balance)}).</strong> Рекомендуем сократить расходы до конца месяца.`;
+      } else {
+        showSuccess(`Трата «${expense.title}» на ${formatRub(expense.amount)} добавлена.`);
+      }
+    }
+
+    function render() {
+      monthlyBudgetInput.value = state.budget;
+      daysLeftInput.value = state.daysLeft;
+
+      const totalSpent = state.expenses.reduce((sum, item) => sum + item.amount, 0);
+      const balance = state.budget - totalSpent;
+      const daysPassed = Math.max(1, 30 - state.daysLeft);
+      const avgSpendPerDay = totalSpent / daysPassed;
+      const safeDailyLimit = balance > 0 ? balance / Math.max(1, state.daysLeft) : 0;
+
+      const balanceCard = document.getElementById("balanceCard");
+      const balanceValue = document.getElementById("balanceValue");
+      const balanceSub = document.getElementById("balanceSub");
+
+      balanceValue.textContent = formatRub(balance);
+      balanceSub.textContent = `Из ${formatRub(state.budget)} на месяц`;
+
+      if (balance < 0) {
+        balanceCard.classList.add("negative");
+      } else {
+        balanceCard.classList.remove("negative");
+      }
+
+      document.getElementById("dailyLimitValue").textContent = formatRub(safeDailyLimit);
+      document.getElementById("daysLeftSub").textContent = `Осталось ${state.daysLeft} дн. до конца месяца`;
+
+      document.getElementById("avgSpendValue").textContent = formatRub(avgSpendPerDay);
+      document.getElementById("spentTotalSub").textContent = `Потрачено ${formatRub(totalSpent)} за ${daysPassed} дн.`;
+
+      const percent = state.budget > 0 ? Math.min(100, (totalSpent / state.budget) * 100) : 100;
+      const rawPercent = state.budget > 0 ? ((totalSpent / state.budget) * 100).toFixed(1) : 100;
+      const progressFill = document.getElementById("progressFill");
+      const progressLabel = document.getElementById("progressLabel");
+      const statusBadge = document.getElementById("statusBadge");
+
+      progressFill.style.width = percent + "%";
+      progressLabel.textContent = `Израсходовано ${rawPercent}% бюджета`;
+
+      progressFill.className = "progress-bar-fill";
+      if (balance < 0) {
+        progressFill.classList.add("danger");
+        statusBadge.textContent = "Перерасход (минус)";
+        statusBadge.style.color = "#ef4444";
+      } else if (percent >= 80) {
+        progressFill.classList.add("warn");
+        statusBadge.textContent = "Почти весь бюджет потрачен";
+        statusBadge.style.color = "#f59e0b";
+      } else {
+        statusBadge.textContent = "В рамках плана";
+        statusBadge.style.color = "#10b981";
+      }
+
+      txList.innerHTML = "";
+      if (state.expenses.length === 0) {
+        txList.innerHTML = `<div style="color: var(--muted); font-size: 0.9rem;">Список трат пуст. Добавьте первую покупку слева.</div>`;
+        return;
+      }
+
+      state.expenses.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "tx-item";
+        div.innerHTML = `
+          <div class="tx-info">
+            <strong>${item.title}</strong>
+            <span>${item.category} • ${item.date}</span>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amount">−${formatRub(item.amount)}</span>
+            <button class="del-btn" title="Удалить трату" data-id="${item.id}">✕</button>
+          </div>
+        `;
+        txList.appendChild(div);
+      });
+
+      document.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = Number(e.target.getAttribute("data-id"));
+          state.expenses = state.expenses.filter((x) => x.id !== id);
+          saveState();
+          hideAlert();
+          render();
+        });
+      });
+    }
+
+    monthlyBudgetInput.addEventListener("change", () => {
+      const val = Number(monthlyBudgetInput.value);
+      if (val >= 100) {
+        state.budget = val;
+        saveState();
+        hideAlert();
+        render();
+      }
+    });
+
+    daysLeftInput.addEventListener("change", () => {
+      const val = Math.min(31, Math.max(1, Number(daysLeftInput.value)));
+      state.daysLeft = val;
+      saveState();
+      hideAlert();
+      render();
+    });
+
+    addExpenseBtn.addEventListener("click", () => {
+      const title = expenseTitleInput.value.trim() || "Покупка";
+      const amount = Number(expenseAmountInput.value);
+      const category = expenseCategorySelect.value;
+
+      if (!amount || amount <= 0) {
+        alertBox.className = "alert danger";
+        alertBox.textContent = "Введите корректную сумму траты больше 0 ₽.";
+        return;
+      }
+
+      const totalSpent = state.expenses.reduce((sum, item) => sum + item.amount, 0);
+      const currentBalance = state.budget - totalSpent;
+      const newBalance = currentBalance - amount;
+
+      const newExpense = {
+        id: Date.now(),
+        title,
+        category,
+        amount,
+        date: "Только что"
+      };
+
+      if (amount > currentBalance) {
+        showOverdraftWarning(newExpense, newBalance);
+        return;
+      }
+
+      commitExpense(newExpense);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      hideAlert();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
